@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000080">
+<meta name="description" content="Ma Liste de Courses — liste, catalogue personnel et scanner de produits.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>Ma Liste de Courses</title>
+<style>
+:root{--red:#ff0000;--green:#00a000;--navy:#000080;--cream:#fff8dc;--khaki:#f0e68c;--bg:#fffaf0;--card:#fff;--ink:#20233a;--muted:#686b7d;--line:#e9e3ce;--shadow:0 8px 26px #19194b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:white;padding:14px max(16px,env(safe-area-inset-left));box-shadow:0 3px 12px #0002}
+.top{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:var(--khaki);color:var(--navy);display:grid;place-items:center;font-size:24px}.brand h1{font-size:19px;margin:0}.brand small{opacity:.8}.head-actions{display:flex;gap:8px}
+button,.file-label{border:0;border-radius:13px;padding:12px 15px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:white;min-height:44px}
+button:active{transform:scale(.98)}button.secondary{background:var(--cream);color:var(--navy);border:1px solid #e8dfb8}button.green{background:var(--green)}button.danger{background:#ffe5e5;color:#a00000}button.ghost{background:transparent;color:inherit;border:1px solid currentColor;padding:8px 11px}
+main{max-width:900px;margin:18px auto;padding:0 14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}.stat{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px;box-shadow:var(--shadow)}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:21px;color:var(--navy)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.tab{white-space:nowrap;background:#eee9d9;color:var(--navy)}.tab.active{background:var(--navy);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}h2{font-size:18px;margin:0 0 13px;color:var(--navy)}h3{margin:0 0 8px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted);font-weight:650}input,select{width:100%;min-height:46px;border:1px solid #d9d5c8;border-radius:12px;padding:10px 12px;font:inherit;background:#fffefa;color:var(--ink)}input:focus,select:focus{outline:2px solid #00008033;border-color:var(--navy)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.check{width:24px;height:24px;accent-color:var(--green);flex:none}.item-main{min-width:0;flex:1}.item-name{font-weight:750;overflow-wrap:anywhere}.item-meta{font-size:12px;color:var(--muted)}.item-price{font-weight:800;white-space:nowrap}.item.done .item-name{text-decoration:line-through;color:#8a8a8a}.item.done{opacity:.65}.small-actions{display:flex;gap:5px}.small-actions button{padding:7px 9px;min-height:35px;font-size:13px}
+.empty{text-align:center;padding:24px;color:var(--muted)}.totalbar{display:flex;justify-content:space-between;align-items:center;background:var(--cream);border-radius:14px;padding:13px;margin-top:12px;font-weight:800;color:var(--navy)}
+.product-row{display:flex;gap:12px;align-items:center}.product-row img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#f5f2e8}.product-row .item-main{flex:1}
+#scannerVideo{width:100%;max-height:260px;object-fit:cover;border-radius:14px;background:#111;display:none;margin-top:10px}
+footer{max-width:900px;margin:0 auto;padding:10px 16px;color:var(--muted);font-size:12px;text-align:center}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fffdf5ed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));z-index:4;display:flex;justify-content:center;gap:10px}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#20233a;color:white;padding:11px 16px;border-radius:12px;z-index:10;display:none;max-width:90%;text-align:center}
+body.dark{--bg:#151827;--card:#20263a;--ink:#f2f2f5;--muted:#b7bbca;--line:#343b53;--cream:#34334a;--khaki:#68603b;--shadow:0 8px 26px #0002}body.dark input,body.dark select{background:#171d2e;color:#fff;border-color:#46506a}body.dark .bottom{background:#20263aee}body.dark .tabs .tab{background:#333951;color:#eee}body.dark .tabs .tab.active{background:#7777d6}body.dark .stat strong,body.dark h2{color:#d8dcff}body.dark .totalbar{color:#fff}
+@media(max-width:560px){.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.stat span{font-size:11px}.brand h1{font-size:16px}.grid{grid-template-columns:1fr 1fr}.grid .field.full{grid-column:1/-1}button{padding:11px 12px}.head-actions button{font-size:12px;padding:9px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">🛒</div><div><h1>Ma Liste de Courses</h1><small>Simple • pratique • hors connexion</small></div></div><div class="head-actions"><button class="ghost" id="themeBtn" aria-label="Changer le thème">☾</button></div></div></header>
+<main>
+<div class="stats">
+ <div class="stat"><span>Articles</span><strong id="countItems">0</strong></div>
+ <div class="stat"><span>À acheter</span><strong id="remainingItems">0</strong></div>
+ <div class="stat"><span>Total estimé</span><strong id="totalTop">0 DA</strong></div>
+</div>
+<nav class="tabs">
+ <button class="tab active" data-tab="list">📝 Ma liste</button>
+ <button class="tab" data-tab="catalog">📚 Mon catalogue</button>
+ <button class="tab" data-tab="scan">📷 Scanner / Ajouter</button>
+ <button class="tab" data-tab="backup">💾 Sauvegarde</button>
+</nav>
+
+<section class="panel active" id="panel-list">
+ <div class="card"><h2>Ajouter un article</h2>
+  <form id="addForm"><div class="grid">
+   <div class="field full"><label for="itemName">Nom du produit</label><input id="itemName" required placeholder="Ex. Lait, pain, huile…"></div>
+   <div class="field"><label for="itemQty">Quantité</label><input id="itemQty" type="number" min="0.01" step="any" value="1"></div>
+   <div class="field"><label for="itemUnit">Unité</label><select id="itemUnit"><option>pièce</option><option>kg</option><option>g</option><option>L</option><option>ml</option><option>paquet</option><option>boîte</option></select></div>
+   <div class="field"><label for="itemPrice">Prix unitaire (DA)</label><input id="itemPrice" type="number" min="0" step="1" value="0"></div>
+   <div class="field"><label for="itemCategory">Catégorie</label><select id="itemCategory"><option>Alimentation</option><option>Boissons</option><option>Fruits et légumes</option><option>Hygiène</option><option>Entretien</option><option>Boulangerie</option><option>Autre</option></select></div>
+   <div class="field full"><label for="itemBarcode">Code-barres (facultatif)</label><input id="itemBarcode" inputmode="numeric" placeholder="EAN / UPC"></div>
+  </div><div class="actions"><button class="green" type="submit">＋ Ajouter à ma liste</button><button type="button" class="secondary" id="saveCatalogFromForm">＋ Ajouter au catalogue</button></div></form>
+ </div>
+ <div class="card"><h2>Ma liste</h2><div id="listItems" class="empty">Votre liste est vide. Ajoutez votre premier article.</div><div class="totalbar"><span>Total des articles non cochés</span><span id="totalBottom">0 DA</span></div><div class="actions"><button class="secondary" id="uncheckAll">Tout décocher</button><button class="danger" id="clearDone">Supprimer les articles cochés</button></div></div>
+</section>
+
+<section class="panel" id="panel-catalog">
+ <div class="card"><h2>Mon catalogue personnel</h2><p style="color:var(--muted);margin-top:-5px">Enregistrez vos produits une seule fois. Vous pourrez ensuite les retrouver et les ajouter rapidement à votre liste.</p><input id="catalogSearch" placeholder="Rechercher un produit ou scanner son code…"><div id="catalogItems" class="empty">Votre catalogue est vide.</div></div>
+</section>
+
+<section class="panel" id="panel-scan">
+ <div class="card"><h2>Scanner un code-barres</h2><p style="color:var(--muted)">Scannez un produit pour rechercher ses informations sur Open Food Facts. Vérifiez les informations et ajoutez votre prix avant de l'enregistrer.</p>
+ <div class="field"><label for="scanCode">Code-barres</label><input id="scanCode" inputmode="numeric" placeholder="Saisir le code manuellement"></div>
+ <div class="actions"><button id="startScan">📷 Ouvrir la caméra</button><button class="secondary" id="lookupCode">Rechercher le produit</button></div><video id="scannerVideo" playsinline></video><p id="scanStatus" class="item-meta"></p>
+ </div>
+ <div class="card"><h2>Fiche produit</h2><form id="productForm"><div class="grid">
+  <div class="field full"><label for="pName">Nom</label><input id="pName" required placeholder="Nom du produit"></div>
+  <div class="field"><label for="pBrand">Marque</label><input id="pBrand" placeholder="Marque"></div>
+  <div class="field"><label for="pCategory">Catégorie</label><input id="pCategory" placeholder="Ex. Boissons"></div>
+  <div class="field"><label for="pPrice">Votre prix (DA)</label><input id="pPrice" type="number" min="0" step="1" value="0"></div>
+  <div class="field"><label for="pQty">Quantité par défaut</label><input id="pQty" type="number" min="0.01" step="any" value="1"></div>
+  <div class="field full"><label for="pBarcode">Code-barres</label><input id="pBarcode" inputmode="numeric" placeholder="EAN / UPC"></div>
+ </div><div class="actions"><button class="green" type="submit">Enregistrer dans mon catalogue</button><button type="button" class="secondary" id="addProductToList">Ajouter à ma liste</button></div></form></div>
+</section>
+
+<section class="panel" id="panel-backup">
+ <div class="card"><h2>Sauvegarder mes données</h2><p>La liste et le catalogue sont enregistrés automatiquement sur cet appareil. Exportez régulièrement une copie JSON pour transférer vos données vers un autre téléphone ou ordinateur.</p><div class="actions"><button class="green" id="exportJson">⬇ Exporter la sauvegarde JSON</button><label class="file-label secondary" style="background:var(--cream);color:var(--navy);border:1px solid #e8dfb8" for="importFile">⬆ Importer un fichier JSON</label><input id="importFile" type="file" accept=".json,application/json" hidden></div></div>
+ <div class="card"><h2>Informations</h2><p>Version 1.0 • Devise : dinar algérien (DA)</p><p>Open Food Facts nécessite une connexion Internet. La liste, le catalogue et l'application restent accessibles hors connexion après installation et premier chargement.</p><p><strong>Conseil :</strong> gardez une sauvegarde JSON avant de changer de téléphone ou de vider les données du navigateur.</p><button class="danger" id="resetAll">Effacer toutes mes données</button></div>
+</section>
+</main>
+<div class="bottom"><button class="green" id="quickAdd">＋ Ajouter un article</button><button class="secondary" id="goScan">📷 Scanner</button></div>
+<div class="toast" id="toast" role="status"></div>
+<footer>Vos données restent sur cet appareil. Pensez à exporter une sauvegarde JSON.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='maListeCourses_v1';
+let state={items:[],catalog:[]}, stream=null, detector=null;
+const money=n=>new Intl.NumberFormat('fr-DZ',{maximumFractionDigits:0}).format(Number(n)||0)+' DA';
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2600)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function safeLoad(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={items:Array.isArray(x.items)?x.items:[],catalog:Array.isArray(x.catalog)?x.catalog:[]}}catch(e){state={items:[],catalog:[]}}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function total(items){return items.filter(x=>!x.done).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0)}
+function render(){
+ const active=state.items.filter(x=>!x.done).length;
+ $('countItems').textContent=state.items.length;$('remainingItems').textContent=active;$('totalTop').textContent=money(total(state.items));$('totalBottom').textContent=money(total(state.items));
+ const host=$('listItems');
+ if(!state.items.length){host.className='empty';host.textContent='Votre liste est vide. Ajoutez votre premier article.'}
+ else{host.className='';host.innerHTML=state.items.map(x=>`<div class="item ${x.done?'done':''}"><input class="check" type="checkbox" data-check="${x.id}" ${x.done?'checked':''} aria-label="Article acheté"><div class="item-main"><div class="item-name">${esc(x.name)}</div><div class="item-meta">${esc(x.qty)} ${esc(x.unit||'')} · ${esc(x.category||'Autre')} · ${money(x.price)} / unité</div></div><div class="item-price">${money(x.qty*x.price)}</div><div class="small-actions"><button class="secondary" data-edit="${x.id}">✎</button><button class="danger" data-delete="${x.id}">×</button></div></div>`).join('')}
+ renderCatalog();
+}
+function renderCatalog(){
+ const q=($('catalogSearch')?.value||'').toLowerCase();
+ const arr=state.catalog.filter(x=>(x.name+' '+(x.brand||'')+' '+(x.barcode||'')).toLowerCase().includes(q));
+ const host=$('catalogItems');if(!arr.length){host.className='empty';host.textContent=state.catalog.length?'Aucun résultat.':'Votre catalogue est vide.';return}
+ host.className='';host.innerHTML=arr.map(x=>`<div class="item"><div class="item-main"><div class="item-name">${esc(x.name)}</div><div class="item-meta">${esc(x.brand||'')} · ${esc(x.category||'Autre')} · ${x.barcode?esc(x.barcode):'Sans code-barres'}</div></div><div class="item-price">${money(x.price)}</div><div class="small-actions"><button class="green" data-cadd="${x.id}">＋</button><button class="secondary" data-cedit="${x.id}">✎</button><button class="danger" data-cdel="${x.id}">×</button></div></div>`).join('');
+}
+function addList(data){state.items.unshift({id:crypto.randomUUID(),name:data.name,qty:Number(data.qty)||1,unit:data.unit||'pièce',price:Number(data.price)||0,category:data.category||'Autre',barcode:data.barcode||'',done:false});persist();toast('Article ajouté à la liste')}
+function saveProduct(p){let i=state.catalog.findIndex(x=>p.barcode&&x.barcode===p.barcode);if(i>=0)state.catalog[i]={...state.catalog[i],...p};else state.catalog.unshift({...p,id:crypto.randomUUID()});persist();toast('Produit enregistré dans le catalogue')}
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('addForm').addEventListener('submit',e=>{e.preventDefault();addList({name:$('itemName').value.trim(),qty:$('itemQty').value,unit:$('itemUnit').value,price:$('itemPrice').value,category:$('itemCategory').value,barcode:$('itemBarcode').value.trim()});e.target.reset();$('itemQty').value=1;$('itemPrice').value=0});
+$('saveCatalogFromForm').onclick=()=>{let name=$('itemName').value.trim();if(!name){toast('Saisissez un nom de produit');return}saveProduct({name,brand:'',category:$('itemCategory').value,price:Number($('itemPrice').value)||0,barcode:$('itemBarcode').value.trim()})};
+$('listItems').addEventListener('change',e=>{if(e.target.dataset.check){let x=state.items.find(x=>x.id===e.target.dataset.check);if(x){x.done=e.target.checked;persist()}}});
+$('listItems').addEventListener('click',e=>{let id=e.target.dataset.delete;if(id){state.items=state.items.filter(x=>x.id!==id);persist();return}id=e.target.dataset.edit;if(id){let x=state.items.find(x=>x.id===id);let n=prompt('Nom du produit',x.name);if(n===null)return;let p=prompt('Prix unitaire en DA',x.price);if(p===null)return;x.name=n.trim()||x.name;x.price=Math.max(0,Number(p)||0);persist()}});
+$('catalogItems').addEventListener('click',e=>{let id=e.target.dataset.cadd;if(id){let x=state.catalog.find(x=>x.id===id);addList({name:x.name,qty:x.qty||1,unit:'pièce',price:x.price,category:x.category,barcode:x.barcode});switchTab('list');return}id=e.target.dataset.cdel;if(id){state.catalog=state.catalog.filter(x=>x.id!==id);persist();return}id=e.target.dataset.cedit;if(id){let x=state.catalog.find(x=>x.id===id);$('pName').value=x.name;$('pBrand').value=x.brand||'';$('pCategory').value=x.category||'';$('pPrice').value=x.price||0;$('pBarcode').value=x.barcode||'';$('pQty').value=x.qty||1;switchTab('scan')}});
+$('catalogSearch').addEventListener('input',renderCatalog);
+$('uncheckAll').onclick=()=>{state.items.forEach(x=>x.done=false);persist()};
+$('clearDone').onclick=()=>{state.items=state.items.filter(x=>!x.done);persist();toast('Articles cochés supprimés')};
+$('productForm').addEventListener('submit',e=>{e.preventDefault();saveProduct({name:$('pName').value.trim(),brand:$('pBrand').value.trim(),category:$('pCategory').value.trim()||'Autre',price:Number($('pPrice').value)||0,qty:Number($('pQty').value)||1,barcode:$('pBarcode').value.trim()})});
+$('addProductToList').onclick=()=>{if(!$('pName').value.trim()){toast('Saisissez ou recherchez un produit');return}addList({name:$('pName').value.trim(),qty:$('pQty').value,unit:'pièce',price:$('pPrice').value,category:$('pCategory').value||'Autre',barcode:$('pBarcode').value.trim()});switchTab('list')};
+$('lookupCode').onclick=lookup;
+$('scanCode').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
+async function lookup(){const code=$('scanCode').value.trim()||$('pBarcode').value.trim();if(!code){toast('Saisissez un code-barres');return} $('scanCode').value=code;$('pBarcode').value=code;$('scanStatus').textContent='Recherche en cours…';try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');if(!r.ok)throw Error('Réseau indisponible');const j=await r.json();if(j.status!==1)throw Error('Produit non trouvé dans Open Food Facts');const p=j.product||{};$('pName').value=p.product_name_fr||p.product_name||p.generic_name_fr||p.generic_name||'';$('pBrand').value=p.brands||'';$('pCategory').value=(p.categories_tags||[]).slice(-1)[0]?.replace(/^en:/,'').replace(/-/g,' ')||p.categories||'';$('scanStatus').textContent='Produit trouvé. Vérifiez les informations et saisissez votre prix en DA.';if(!$('pName').value)throw Error('Fiche sans nom de produit');}catch(err){$('scanStatus').textContent=err.message+' — Vous pouvez compléter la fiche manuellement.';toast(err.message)}}
+$('startScan').onclick=async()=>{if(!('BarcodeDetector'in window)){toast('Scanner caméra non pris en charge. Saisissez le code manuellement.');return}try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('scannerVideo');v.srcObject=stream;v.style.display='block';await v.play();$('scanStatus').textContent='Pointez la caméra vers le code-barres.';scanLoop()}catch(e){toast('Caméra inaccessible. Vérifiez les autorisations et HTTPS.')}}
+async function scanLoop(){const v=$('scannerVideo');if(!stream)return;try{const codes=await detector.detect(v);if(codes.length){$('scanCode').value=codes[0].rawValue;stopScan();await lookup();return}}catch(e){}requestAnimationFrame(scanLoop)}
+function stopScan(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('scannerVideo').style.display='none'}
+$('exportJson').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Ma Liste de Courses',version:1,exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-liste-de-courses-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Sauvegarde exportée')};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items)||!Array.isArray(d.catalog))throw Error('Format de sauvegarde invalide');if(!confirm('Remplacer les données actuelles par celles du fichier ?'))return;state={items:d.items,catalog:d.catalog};persist();toast('Données importées avec succès')}catch(err){toast(err.message)}e.target.value=''};
+$('resetAll').onclick=()=>{if(confirm('Effacer définitivement la liste et le catalogue de cet appareil ?')){state={items:[],catalog:[]};persist();toast('Données effacées')}};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('mlc_dark',document.body.classList.contains('dark')?'1':'0');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
+if(localStorage.getItem('mlc_dark')==='1'){$('themeBtn').textContent='☀';document.body.classList.add('dark')}
+$('quickAdd').onclick=()=>{switchTab('list');$('itemName').focus();window.scrollTo({top:0,behavior:'smooth'})};
+$('goScan').onclick=()=>{switchTab('scan');window.scrollTo({top:0,behavior:'smooth'})};
+if('serviceWorker'in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+safeLoad();render();
+</script>
+</body></html>

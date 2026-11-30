@@ -1,0 +1,32 @@
+MA LISTE DE COURSES — VERSION PWA
+==================================
+
+CONTENU
+- index.html : application complète
+- manifest.webmanifest : paramètres d'installation
+- sw.js : service worker et cache hors connexion
+- icons/ : icônes Android
+- Données locales : liste et catalogue conservés dans le navigateur (localStorage)
+
+INSTALLATION ANDROID
+1. Hébergez le contenu de ce dossier sur un site HTTPS (GitHub Pages, Netlify ou votre propre serveur HTTPS).
+2. Ouvrez l'adresse HTTPS dans Chrome sur Android.
+3. Chargez l'application une première fois avec Internet.
+4. Menu Chrome ⋮ > Installer l'application (ou Ajouter à l'écran d'accueil).
+5. Lancez l'application depuis son icône. Testez le mode avion après le premier chargement.
+
+IMPORTANT
+- Un service worker ne fonctionne pas correctement depuis un fichier local file://. L'hébergement HTTPS est nécessaire pour une véritable PWA installable.
+- Le scanner caméra exige HTTPS et l'autorisation d'accès à la caméra. BarcodeDetector dépend du navigateur. Si indisponible, saisissez le code-barres manuellement.
+- La recherche Open Food Facts nécessite Internet. Les fiches trouvées doivent être vérifiées; le prix est saisi par vous.
+- La liste et le catalogue sont enregistrés sur l'appareil. Ils ne se synchronisent pas automatiquement entre appareils.
+- Utilisez l'onglet Sauvegarde pour exporter un JSON et le réimporter sur un autre appareil.
+- Ne supprimez pas les données du navigateur avant d'avoir exporté votre sauvegarde.
+
+UTILISATION
+- Ma liste : ajoutez, cochez, modifiez et supprimez les articles. Le total est calculé à partir des quantités et prix unitaires.
+- Mon catalogue : enregistrez les produits habituels et ajoutez-les rapidement à la liste.
+- Scanner / Ajouter : scannez ou saisissez un code EAN/UPC. La recherche Open Food Facts remplit les informations disponibles.
+- Sauvegarde : export/import JSON et effacement des données.
+
+Devise affichée : DA (dinar algérien).
